@@ -56,13 +56,17 @@ function speedOf(pct, P) { return P.vmin + (P.vmax - P.vmin) * Math.pow(Math.max
 /* Strike: speed fraction 0..1, aim angle (radians, table coords), tip offset {x: side, y: height} in ball radii */
 function strike(ball, aim, tip, pct, P) {
   const v0 = speedOf(pct, P);
-  const sq = (P.squirt || 0) * Math.PI / 180 * (tip.x / 0.5);   // deflects away from the side used
-  const a = aim - sq;
+  /* Table axes are right-handed seen from above (x across, y up the table, z out of the cloth), so a positive angle turns
+     left. Right english (tip.x > 0) squirts the cue ball left of the aim line, away from the side used. */
+  const sq = (P.squirt || 0) * Math.PI / 180 * (tip.x / 0.5);
+  const a = aim + sq;
   const dx = Math.cos(a), dy = Math.sin(a);
   ball.vx = v0 * dx; ball.vy = v0 * dy;
   // Spin from a level cue: |w| = 5 v * offset / (2 R)  (offset in radii already scaled by R)
   const top = 5 * v0 * tip.y / (2 * R);          // + = follow, - = draw
-  const side = -5 * v0 * tip.x / (2 * R);        // right english spins clockwise from above
+  /* The tip pushes the back of the ball forward on the side it hits, so right english turns the ball anticlockwise seen
+     from above (+z). That spin throws an object ball left, and off a cushion sends the cue ball to the shooter's right. */
+  const side = 5 * v0 * tip.x / (2 * R);
   // topspin axis is z x d  ->  rolling forward has w_h = (z x v)/R
   ball.w = [-dy * top, dx * top, side];
   ball.state = "moving";

@@ -72,3 +72,19 @@ test("the cushion fast path gives exactly the same results as checking every ste
     assert.deepEqual(fast.balls.map(b => [b.x, b.y, b.potted, b.events.length]), slow.balls.map(b => [b.x, b.y, b.potted, b.events.length]), `case ${i}`);
   }
 });
+
+/* Side spin, seen by a shooter facing up the table (+y), whose right hand is +x. Right english squirts the cue ball
+   left of the aim line, comes off a cushion to the right, and throws an object ball left. */
+test("side spin goes the right way: squirt, cushion rebound and throw", () => {
+  const toRail = (tipX, extra) => { const [cb] = P.simulate({ balls: [{ id: "cb", x: 25, y: 30 }], cue: 0, aim: Math.PI / 2, tip: { x: tipX, y: 0 }, speed: 0.5 }, extra).balls;
+    const hit = cb.events.find(e => e.type === "cushion"); return { hitX: hit.x, after: cb.path.find(p => p.t > hit.t + 0.15).x }; };
+  assert.ok(toRail(0.5).hitX < 25, "right english squirts left");
+  assert.ok(toRail(-0.5).hitX > 25, "left english squirts right");
+  const r = toRail(0.5, { squirt: 0 }), l = toRail(-0.5, { squirt: 0 });
+  assert.ok(r.after > 25.5, "right english comes off the cushion to the right");
+  assert.ok(l.after < 24.5, "left english comes off the cushion to the left");
+  const ob = tipX => { const b = P.simulate({ balls: [{ id: "cb", x: 25, y: 30 }, { id: "ob", x: 25, y: 40 }], cue: 0, aim: Math.PI / 2, tip: { x: tipX, y: 0 }, speed: 0.3 }, { squirt: 0 }).balls[1];
+    return b.path.find(p => p.y > 50).x; };
+  assert.ok(ob(0.5) < 25, "right english throws the object ball left");
+  assert.ok(ob(-0.5) > 25, "left english throws the object ball right");
+});
