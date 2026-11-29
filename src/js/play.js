@@ -391,7 +391,7 @@ function playQuickBody() {
   return `<button class="qs fine" data-play="left" aria-label="Turn the aim anticlockwise a little">↺<small>0.1°</small></button>` +
     `<button class="qs good" data-play="shoot">${g.phase === "break" ? "Break" : armed ? "Push out" : "Shoot"}${needsCall(g) && !armed ? "<small>call: " + esc(callText(c)) + "</small>" : ""}</button>` +
     `<button class="qs fine" data-play="right" aria-label="Turn the aim clockwise a little">↻<small>0.1°</small></button>` + (canUndo ? undo : "") +
-    (push && !fsLand() ? `<button class="qs ${armed ? "warn" : "plain"} wide" data-play="push" aria-pressed="${armed}">${armed ? "Cancel push out" : "Push out"}</button>` : "");
+    (push && !fsLand() ? `<button class="qs ${armed ? "warn" : "plain"} wide" data-play="push" aria-pressed="${armed}">${armed ? "Cancel push out" : `<span class="pushav">${WARN_ICON}Push out available</span>`}</button>` : "");
 }
 function renderPlayInfo() {
   renderPlayBar(); renderGameCard(); renderQuick(); renderCueSide();
