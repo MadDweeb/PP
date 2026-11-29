@@ -458,8 +458,10 @@ function playApply(r, ctx) {
   if ((settings.playShots || 0) < AIM_HINT_SHOTS) { settings.playShots = (settings.playShots || 0) + 1; saveSettings(); }
   const g2 = ref(g, shotFacts(r), ctx);
   g2.pct = g.pct; g2.log = (g.log || []).concat([{ rack: g.rackNo, shot: g2.shots, by: g.turn, text: g2.last.text, fouls: g2.last.fouls }]).slice(-40);
-  if (wasBreak) { g2.pct = g.pct != null ? g.pct : 40; S.speedPct = g2.pct; S.speed = speedOf(S.speedPct); S.tip = { x: 0, y: 0 }; S.vspin = vspinOf(S.tip); S.side = sideOf(S.tip); }
+  if (wasBreak) { g2.pct = g.pct != null ? g.pct : 40; S.speedPct = g2.pct; S.speed = speedOf(S.speedPct); }
   else g2.pct = S.speedPct;
+  /* every shot starts from a centre hit; Undo brings back the tip used for the shot it takes back (see pushUndo) */
+  S.tip = { x: 0, y: 0 }; S.vspin = vspinOf(S.tip); S.side = sideOf(S.tip);
   S.game = g2; playArm = null; playPrep(); saveWork();
   const L = g2.last;
   if (L.fouls.length) { showCallout("bad", "Foul: " + L.fouls[0], (L.fouls.length > 1 ? "Also: " + L.fouls.slice(1).map(x => x[0].toLowerCase() + x.slice(1)).join("; ") + ". " : "") + L.text); buzz(); }
