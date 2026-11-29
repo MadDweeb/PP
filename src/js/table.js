@@ -46,20 +46,28 @@ function clothFill(pk, out, side) {
   const cv = (h * h + ve * ve - vc * vc) / (2 * (ve - vc)), r = cv - vc;
   const t = mul(sub(pk.p2, pk.p1), 1 / len(sub(pk.p2, pk.p1)));
   const at = (u, v) => toSvg(add(pk.c, add(mul(t, u), mul(out, v))));
-  const pts = [at(-h, 0)];
+  const pts = [at(-h, -.08)];   // starts a hair inside the playing surface so no seam shows at the mouth
   for (let i = 0; i <= 24; i++) { const u = -h + 2 * h * i / 24; pts.push(at(u, cv - Math.sqrt(r * r - u * u))); }
-  pts.push(at(h, 0));
+  pts.push(at(h, -.08));
   return pts.map(p => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(" ");
 }
 /* Pocket as drawn in the first version: a dark channel behind the mouth and a round hole. */
 function pocketSvg(pk, side) {
   const out = mul(pk.n, -1);
   const a = toSvg(pk.p1), b = toSvg(pk.p2), a2 = toSvg(add(pk.p1, mul(out, 3))), b2 = toSvg(add(pk.p2, mul(out, 3)));
-  const hc = toSvg(add(pk.c, mul(out, side ? 2.3 : 2.4)));
   return `<polygon points="${a.x},${a.y} ${b.x},${b.y} ${b2.x},${b2.y} ${a2.x},${a2.y}" fill="var(--pocket)"/>` +
-    `<circle cx="${hc.x}" cy="${hc.y}" r="${pk.w / 2 + .15}" fill="var(--pocket)"/>` +
-    `<polygon points="${clothFill(pk, out, side)}" fill="var(--cloth)"/>` +
-    `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ffffff" stroke-opacity=".3" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    `<polygon points="${pocketHole(pk, out, side)}" fill="var(--pocket)"/>` +
+    `<polygon points="${clothFill(pk, out, side)}" fill="var(--cloth)"/>`;
+}
+/* The round hole, cut off at the mouth line: on the side pockets the circle is bigger than its depth and would
+   otherwise show as a dark sliver on the playing surface in front of the jaws. */
+function pocketHole(pk, out, side) {
+  const d = side ? 2.3 : 2.4, r = pk.w / 2 + .15, t = mul(sub(pk.p2, pk.p1), 1 / len(sub(pk.p2, pk.p1))), pts = [];
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * 2 * Math.PI, u = r * Math.cos(a), v = Math.max(0, d + r * Math.sin(a));
+    const q = toSvg(add(pk.c, add(mul(t, u), mul(out, v)))); pts.push(`${q.x.toFixed(3)},${q.y.toFixed(3)}`);
+  }
+  return pts.join(" ");
 }
 function ballSvg(p, kind, active) {
   const q = toSvg(p); let s = "";
