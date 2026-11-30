@@ -44,54 +44,59 @@ function sndHiss(at, dur, gain, kind, freq, q = 1) {
   g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(gain, .0002), at + .001); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
   s.connect(f); f.connect(g); g.connect(sndMaster); s.start(at, Math.random() * .8); s.stop(at + dur + .02);
 }
-/* ball on ball: a sharp, high clack; a gentle kiss is a soft tick */
+/* Phenolic balls are heavy: the hit is a short, solid knock with its weight in the low mids, and it dies away almost at
+   once. Long, pure, high tones make it sound like plastic, so every sound here is mostly filtered noise (the impact)
+   over a low, quickly damped tone (the mass), with only a touch of brightness that grows with force. */
+/* ball on ball: a solid "thock"; a gentle kiss is a soft, dull tick */
 function sndClack(at, lv) {
-  if (!sndVoice(at, .07)) return;
-  const g = .15 + .85 * lv, f = 2700 * jit(.06) * (.9 + .2 * lv);
-  sndTone(at, f, f * .97, .03 + .035 * lv, .55 * g);
-  sndTone(at, f * 1.62, f * 1.58, .018 + .02 * lv, .22 * g);
-  sndHiss(at, .01 + .008 * lv, .45 * g, "bandpass", 4200 * jit(.1), 1.1);
+  if (!sndVoice(at, .08)) return;
+  const g = .2 + .8 * lv, f = 620 * jit(.05) * (.92 + .16 * lv);
+  sndHiss(at, .007 + .009 * lv, 1.1 * g, "lowpass", (1500 + 1700 * lv) * jit(.08), .9);   // the impact itself
+  sndTone(at, f, f * .86, .022 + .02 * lv, .55 * g);                                        // the weight of the ball
+  sndTone(at, f * 2.76, f * 2.6, .008 + .006 * lv, .12 * g * lv);                           // a little edge on hard hits
+  sndHiss(at, .05, .08 * g, "lowpass", 600, .5);                                            // the table under it
 }
-/* ball on cushion: a low, muffled thud */
+/* ball on cushion: a low, muffled thud as the rubber gives */
 function sndThud(at, lv) {
-  if (!sndVoice(at, .12)) return;
-  const g = .2 + .8 * lv;
-  sndTone(at, 150 * jit(.08), 85, .09 + .04 * lv, .8 * g);
-  sndHiss(at, .05, .3 * g, "lowpass", 700, .7);
+  if (!sndVoice(at, .15)) return;
+  const g = .25 + .75 * lv;
+  sndTone(at, 120 * jit(.08), 70, .11 + .04 * lv, .85 * g);
+  sndTone(at, 300 * jit(.08), 220, .03, .3 * g);
+  sndHiss(at, .06, .35 * g, "lowpass", 450, .6);
 }
-/* jaw tip: a harder knock than the cushion */
+/* jaw tip: a harder, woodier knock than the cushion */
 function sndJaw(at, lv) {
-  if (!sndVoice(at, .1)) return;
-  const g = .2 + .8 * lv;
-  sndTone(at, 230 * jit(.08), 140, .07, .6 * g);
-  sndTone(at, 1500 * jit(.08), 1400, .02, .2 * g, "triangle");
+  if (!sndVoice(at, .12)) return;
+  const g = .25 + .75 * lv;
+  sndTone(at, 190 * jit(.08), 120, .08, .7 * g);
+  sndHiss(at, .012, .45 * g, "bandpass", 900, 1);
 }
-/* into the pocket: a drop, a short rattle, then the ball settling */
+/* into the pocket: a heavy drop, a short dull rattle, then the ball settling */
 function sndPocket(at, lv) {
-  if (!sndVoice(at, .3)) return;
-  const g = .3 + .7 * lv;
-  sndTone(at, 110 * jit(.06), 60, .14, .7 * g);
-  sndHiss(at, .07, .3 * g, "lowpass", 900, .7);
+  if (!sndVoice(at, .32)) return;
+  const g = .35 + .65 * lv;
+  sndTone(at, 95 * jit(.06), 52, .16, .85 * g);
+  sndHiss(at, .08, .35 * g, "lowpass", 600, .6);
   const n = lv > .5 ? 3 : 2;
-  for (let i = 0; i < n; i++) sndTone(at + .035 + i * .032 * jit(.25), 1700 * jit(.15), 1500, .016, (.28 - i * .07) * g, "triangle");
-  sndTone(at + .16 * jit(.15), 80, 55, .1, .35 * g);
+  for (let i = 0; i < n; i++) sndHiss(at + .03 + i * .03 * jit(.25), .012, (.4 - i * .1) * g, "bandpass", 1000 * jit(.2), 1.2);
+  sndTone(at + .16 * jit(.15), 70, 48, .12, .4 * g);
 }
-/* Cue tip on the cue ball: a short, dull "tock" of leather on resin, louder and brighter with cue speed. A draw shot
-   sounds different at the table: the tip meets the ball low with a quicker, snappier stroke, so it's a crisper, higher
-   "click" with less body, followed by the ball biting the cloth as the backspin takes hold. */
+/* Cue tip on the cue ball: a dull, heavy "thock" of leather on resin, louder and a little brighter with cue speed. A draw
+   shot sounds different at the table: the tip meets the ball low with a quicker, snappier stroke, so it's a crisper,
+   sharper "tck" with less body, followed by the ball biting the cloth as the backspin takes hold. */
 function sndStrike(at, pct, draw) {
-  if (!sndVoice(at, .1)) return;
-  const lv = Math.max(0, Math.min(1, pct / 100)), g = .3 + .7 * lv;
+  if (!sndVoice(at, .12)) return;
+  const lv = Math.max(0, Math.min(1, pct / 100)), g = .35 + .65 * lv;
   if (draw) {
-    sndHiss(at, .012 + .006 * lv, .7 * g, "bandpass", 2800 + 900 * lv, 2.5);
-    sndTone(at, 1900 * jit(.05), 1500, .022, .4 * g, "triangle");
-    sndTone(at + .006, 2600 * jit(.05), 2400, .01, .18 * g);              // the snap as the tip leaves
-    sndHiss(at + .012, .07 + .05 * lv, .07 * g, "bandpass", 5000, .8);    // cloth brush as the ball grips
+    sndHiss(at, .009 + .004 * lv, .85 * g, "bandpass", 1700 + 700 * lv, 1.3);
+    sndTone(at, 820 * jit(.05), 680, .018, .4 * g);
+    sndTone(at, 180 * jit(.05), 150, .03, .2 * g);
+    sndHiss(at + .012, .07 + .05 * lv, .06 * g, "bandpass", 4200, .8);    // cloth brush as the ball grips
     return;
   }
-  sndHiss(at, .022 + .01 * lv, .55 * g, "bandpass", 1100 + 900 * lv, 1.6);
-  sndTone(at, 950 * jit(.05), 700, .035, .32 * g);
-  sndTone(at, 230 * jit(.05), 180, .045, .3 * g);                        // the body of the cue
+  sndHiss(at, .014 + .006 * lv, .9 * g, "lowpass", 900 + 700 * lv, .8);
+  sndTone(at, 420 * jit(.05), 300, .035, .45 * g);
+  sndTone(at, 150 * jit(.05), 120, .06, .35 * g);                        // the body of the cue
 }
 /* ---------- in time with the replay ---------- */
 /* what a run will sound like: its contacts in time order (one per ball-on-ball meeting), or null when sound is off */
