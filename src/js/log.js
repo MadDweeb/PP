@@ -204,7 +204,7 @@ function renderQuick() {
   if (simMode()) {
     const b = simBrk(), playing = !!simAnim;
     q.innerHTML = `<button class="qs good" data-simq="shoot">${playing ? "Stop" : b ? "Break" : "Shoot"}</button>` +
-      `<button class="qs plain" data-simq="paths" aria-pressed="${S.simPaths !== false}">${S.simPaths !== false ? "Hide paths" : "Show paths"}</button>`;
+      `<button class="qs plain" data-simq="paths" aria-pressed="${S.simPaths !== false}">${S.simPaths !== false ? "Hide paths" : "Show paths"}</button>` + soundBtn("qs plain sndq");
     return;
   }
   if (brkMode()) {

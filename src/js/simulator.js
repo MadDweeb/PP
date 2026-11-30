@@ -80,7 +80,7 @@ function simPlay(r, done, stroke) {
   const t0 = performance.now(), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) stroke = null;
   const lead = stroke ? stroke.lead : 0;
-  simAnim = { r, pos: {}, i: {}, id: 0, done, stroke, t0 };
+  simAnim = { r, pos: {}, i: {}, id: 0, done, stroke, t0, snd: soundPlan(r) };
   const step = now => {
     if (!simAnim) return;
     const el = now - t0, t = reduce ? r.t : Math.max(0, (el - lead) / 1000);
@@ -88,6 +88,7 @@ function simPlay(r, done, stroke) {
       let i = simAnim.i[b.id] || 0; while (i + 1 < b.path.length && b.path[i + 1].t <= t) i++;   // the last point reached; time only goes forward
       simAnim.i[b.id] = i; simAnim.pos[b.id] = b.potted && i >= b.path.length - 1 ? null : b.path[i];
     }
+    soundStep(simAnim.snd, t, el >= lead);
     renderTable();
     if (t < r.t || el < lead) simAnim.id = requestAnimationFrame(step);
     else { simAnim = null; if (done) done(); else { renderTable(); renderQuick(); } }

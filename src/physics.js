@@ -182,7 +182,7 @@ function ballBall(A, B, P, t) {
   const tA = cross(n3.map(c => c * R), tdir.map(c => c * Jt)), tB = cross(n3.map(c => -c * R), tdir.map(c => -c * Jt));
   for (let i = 0; i < 3; i++) { A.w[i] += f * tA[i]; B.w[i] += f * tB[i]; }
   for (const b of [A, B]) { b.state = "sliding"; }
-  A.events.push({ t, type: "hit", other: B.id, x: A.x, y: A.y });
+  A.events.push({ t, type: "hit", other: B.id, x: A.x, y: A.y, v: rvn });   // v: closing speed, in/s (for the click's loudness)
   B.events.push({ t, type: "hit", other: A.id, x: B.x, y: B.y, vx: B.vx, vy: B.vy });
   return true;
 }
@@ -206,7 +206,7 @@ function bounce(b, nx, ny, P, t, what) {
   const tq = cross(r, J), f = 5 / (2 * R * R);
   for (let i = 0; i < 3; i++) b.w[i] += f * tq[i];
   b.state = "sliding";
-  b.events.push({ t, type: what, x: b.x, y: b.y });
+  b.events.push({ t, type: what, x: b.x, y: b.y, v: -vn });   // v: speed into the cushion, in/s
 }
 
 function railStep(b, geo, P, t) {
@@ -236,8 +236,9 @@ function railStep(b, geo, P, t) {
     const s = (b.x - m.c.x) * m.n.x + (b.y - m.c.y) * m.n.y;
     const along = Math.abs((b.x - m.c.x) * m.n.y - (b.y - m.c.y) * m.n.x);
     if (s > 0 && along < hyp(m.p1.x - m.p2.x, m.p1.y - m.p2.y) / 2 + R) {
+      const v = hyp(b.vx, b.vy);
       b.potted = k; b.state = "still"; b.vx = b.vy = 0;
-      b.events.push({ t, type: "pocket", pocket: k, x: b.x, y: b.y });
+      b.events.push({ t, type: "pocket", pocket: k, x: b.x, y: b.y, v });
       return;
     }
   }

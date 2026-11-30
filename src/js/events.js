@@ -6,6 +6,7 @@ document.addEventListener("click", async e => {
   if (t.dataset.mode) { setMode(t.dataset.mode); renderLog(); return; }
   if (t.dataset.simkind) { setSimKind(t.dataset.simkind); return; }
   if (t.dataset.simq) { simQuick(t.dataset.simq); return; }
+  if (t.dataset.snd) { soundToggle(); return; }
   if (t.dataset.vside) { settings.speedSide = Object.assign({}, settings.speedSide, { [tabKey()]: t.dataset.vside }); saveSettings(); applySpeedSide(); return; }
   if (t.dataset.smode) { statsMode = t.dataset.smode; renderStats(); return; }
   if (t.dataset.rack && playMode()) { playRack(t.dataset.rack); return; }
@@ -133,6 +134,8 @@ document.addEventListener("change", e => {
 document.addEventListener("change", e => {
   if (e.target.id === "setWake") { settings.wakeLock = e.target.checked; saveSettings(); updateWakeLock(); }
   if (e.target.id === "setHaptics") { settings.haptics = e.target.checked; saveSettings(); if (e.target.checked) buzz(); }
+  if (e.target.id === "setSound") { if (e.target.checked !== soundOn()) soundToggle(); }
+  if (e.target.id === "setVolume") { saveSettings(); if (soundOn() && sndInit()) sndClack(sndCtx.currentTime + .01, .6); }
 });
 /* Stats: remember which folded panels are open, so a filter tap doesn't close them */
 document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.fold) foldOpen[d.dataset.fold] = d.open; }, true);
@@ -141,6 +144,7 @@ document.addEventListener("change", e => { if (e.target.id === "restoreFile" && 
 /* live preview while dragging in the colour wheel */
 document.addEventListener("input", e => {
   const id = e.target.id || "";
+  if (id === "setVolume") { settings.volume = Math.round(+e.target.value) / 100; sndSetVolume(); const o = $("volOut"); if (o) o.textContent = e.target.value + "%"; }
   if (id.startsWith("pick-")) { const k = id.slice(5); document.documentElement.style.setProperty("--" + k, e.target.value); const h = $("hex-" + k); if (h) h.value = e.target.value; }
 });
 /* vertical speed bar: drag up for harder; arrow keys step 1 %, page keys 10 % */

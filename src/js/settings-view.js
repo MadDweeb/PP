@@ -42,6 +42,12 @@ function renderSettings() {
     ${vibrateSupported() ? "" : `<p class="note">${isIOS() ? "iPhones don't let web apps vibrate." : "This browser can't vibrate."}</p>`}
   </div>
   <div class="panel">
+    <h2>Sound</h2>
+    <label class="switchrow"><span>Sound effects<small>Cue, ball, cushion and pocket sounds in the Simulator tab. Logging real shots stays silent.</small></span><input type="checkbox" id="setSound" ${soundOn() ? "checked" : ""}></label>
+    <label class="field"><span>Volume <output id="volOut">${Math.round(sndVolume() * 100)}%</output></span><input type="range" id="setVolume" min="0" max="100" step="5" value="${Math.round(sndVolume() * 100)}"></label>
+    <p class="note">The speaker button on the Simulator turns sound on and off too.${isIOS() ? " On an iPhone, the silent switch mutes it." : ""}</p>
+  </div>
+  <div class="panel">
     <h2>Table colours</h2>
     ${COLOR_ROWS.map(colorBlock).join("")}
     <p class="note">Picking a cloth swatch also sets the rails to a slightly darker shade of it, the way covered cushions look. Change the rails on their own after that if yours differ.</p>
