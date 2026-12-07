@@ -44,7 +44,8 @@ function renderDrills() {
   if (S.drillId && !d) S.drillId = "";
   $("freeRow").hidden = !!d; if (d && !$("drillForm").hidden) hideDrillForm();
   const info = $("drillInfo"); info.hidden = !d;
-  if (d) info.innerHTML = `<p>${esc(d.desc || "Your saved setup.")}</p><button class="btn small" id="resetDrill">Reset balls</button>`;
+  if (d && editingDrill !== d.id) info.innerHTML = `<p>${esc(d.desc || "Your saved setup.")}</p><div class="dbtns">${isMyDrill(d) ? `<button class="btn small" id="editDrill">Edit</button>` : ""}<button class="btn small" id="resetDrill">Reset balls</button></div>`;
+  if (editingDrill && (!d || editingDrill !== d.id)) editingDrill = null;
 }
 function loadDrill(d) {
   S.drillId = d.id; S.drill = d.name;
@@ -67,6 +68,27 @@ function showDrillForm() {
     `<div class="row"><button class="btn primary small" id="confirmDrill">Save drill</button><button class="btn small" id="cancelDrill">Cancel</button></div>`;
   try { $("newDrillName").focus({ preventScroll: true }); } catch (e) { $("newDrillName").focus(); }
 }
+/* Editing one of your own drills: name, description, and optionally the balls and stroke as they are on the table now */
+let editingDrill = null;
+const isMyDrill = d => !!d && myDrills.some(x => x.id === d.id);
+function showEditDrill() {
+  const d = findDrill(S.drillId); if (!isMyDrill(d)) return;
+  editingDrill = d.id; const info = $("drillInfo"); info.hidden = false;
+  info.innerHTML = `<div class="drillform" style="flex:1;margin:0"><label class="field">Drill name<input id="editDrillName" value="${esc(d.name)}" maxlength="60" autocomplete="off"></label>` +
+    `<label class="field">Description (optional)<textarea id="editDrillDesc" rows="2" maxlength="300" placeholder="What to aim for">${esc(d.desc || "")}</textarea></label>` +
+    `<label class="checkrow"><input type="checkbox" id="editDrillSetup"> Also save the balls, target, pocket, tip and speed as they are now</label>` +
+    `<div class="row"><button class="btn primary small" id="confirmEditDrill">Save changes</button><button class="btn small" id="cancelEditDrill">Cancel</button></div></div>`;
+  try { $("editDrillName").focus({ preventScroll: true }); } catch (e) { $("editDrillName").focus(); }
+}
+async function saveEditDrill() {
+  const d = findDrill(editingDrill); if (!isMyDrill(d)) { editingDrill = null; renderDrills(); return; }
+  const name = ($("editDrillName").value || "").trim(); if (!name) { toast("Give the drill a name"); $("editDrillName").focus(); return; }
+  const nd = Object.assign({}, d, { name, desc: ($("editDrillDesc").value || "").trim().slice(0, 300) });
+  if ($("editDrillSetup").checked) Object.assign(nd, { cb: S.cb, ob: S.ob, target: S.target, tz: S.tz || "point", pocket: S.pocket, vspin: S.vspin, side: S.side, speed: S.speed, tip: S.tip, speedPct: S.speedPct });
+  if (!(await store.updateDrill(clean(nd)))) return;
+  editingDrill = null; S.drill = name; saveWork(); renderLog(); toast(`Saved changes to "${name}"`);
+}
+function cancelEditDrill() { editingDrill = null; renderDrills(); }
 function hideDrillForm() { const f = $("drillForm"); f.hidden = true; f.innerHTML = ""; $("saveDrill").hidden = false; }
 async function saveDrill() {
   const name = ($("newDrillName").value || "").trim(), desc = ($("newDrillDesc") ? $("newDrillDesc").value : "").trim().slice(0, 300);

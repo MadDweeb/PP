@@ -86,6 +86,11 @@ button { cursor: pointer; }
 .drill select { flex: 1; min-width: 0; min-height: 44px; padding: 9px 11px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; font-weight: 600; }
 .drillinfo { display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 0.8125rem; color: var(--muted); padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); }
 .drillinfo p { margin: 0; min-width: 0; white-space: pre-line; }
+.drillinfo .dbtns, .shot .dbtns { display: flex; gap: 6px; flex: 0 0 auto; }
+.drillinfo .drillform { color: var(--ink, inherit); }
+.checkrow { display: flex; gap: 8px; align-items: flex-start; font-size: 0.8125rem; }
+.drillform .checkrow input { flex: 0 0 20px; width: 20px; height: 20px; min-width: 20px; padding: 0; margin: 0; accent-color: var(--accent); }
+.checkrow { align-items: center; }
 .drillform { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .drillform[hidden] { display: none; }
 .drillform .row { display: flex; gap: 8px; }
