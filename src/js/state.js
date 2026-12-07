@@ -136,6 +136,10 @@ const store = {
     if (this.mode === "cloud" && this.dcol) { try { await this.dcol.doc(d.id).set(clean(d)); return; } catch (e) { toast("Sync failed, kept on this device"); } }
     myDrills.push(d); ls.set(LS.drills, myDrills);
   },
+  async updateDrill(d) {
+    if (this.mode === "cloud" && this.dcol) { try { await this.dcol.doc(d.id).set(clean(d)); return true; } catch (e) { toast("Could not save. Try again."); return false; } }
+    myDrills = myDrills.map(x => x.id === d.id ? d : x); ls.set(LS.drills, myDrills); return true;
+  },
   async removeDrill(id) {
     if (this.mode === "cloud" && this.dcol) { try { await this.dcol.doc(id).delete(); return; } catch (e) { toast("Could not delete. Try again."); return; } }
     myDrills = myDrills.filter(d => d.id !== id); ls.set(LS.drills, myDrills);

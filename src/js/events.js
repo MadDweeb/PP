@@ -66,6 +66,7 @@ document.addEventListener("click", async e => {
     else { pendingDel = id; clearTimeout(pendingT); pendingT = setTimeout(() => { pendingDel = null; renderAll(); }, 3500); renderShots(); }
     return;
   }
+  if (t.dataset.editdrill) { const d = findDrill(t.dataset.editdrill); if (d) { setView("log"); if (S.mode !== "shot") setMode("shot"); loadDrill(d); showEditDrill(); try { $("drillInfo").scrollIntoView({ block: "start" }); } catch (e) {} } return; }
   if (t.dataset.deldrill) {
     const id = t.dataset.deldrill;
     if (pendingDel === id) { pendingDel = null; await store.removeDrill(id); if (S.drillId === id) S.drillId = ""; renderAll(); toast("Drill deleted"); }
@@ -76,6 +77,9 @@ document.addEventListener("click", async e => {
     case "saveDrill": return showDrillForm();
     case "confirmDrill": return saveDrill();
     case "cancelDrill": return hideDrillForm();
+    case "editDrill": return showEditDrill();
+    case "confirmEditDrill": return saveEditDrill();
+    case "cancelEditDrill": return cancelEditDrill();
     case "resetDrill": { const d = findDrill(S.drillId); if (d) { loadDrill(d); toast("Balls reset"); } return; }
     case "removeItem": S[S.tool] = null; if (S.tool === "ob") { S.entry = null; S.outcome = null; } saveWork(); renderLog(); return;
     case "newSession": S.sessionId = ""; S.lastShotTs = 0; saveWork(); renderSessionLine(); toast("Your next shot starts a new session"); return;
