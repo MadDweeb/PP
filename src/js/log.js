@@ -42,7 +42,7 @@ function renderDrills() {
     (myDrills.length ? `<optgroup label="My drills">${myDrills.map(opt).join("")}</optgroup>` : "");
   const d = S.drillId ? findDrill(S.drillId) : null;
   if (S.drillId && !d) S.drillId = "";
-  $("freeRow").hidden = !!d;
+  $("freeRow").hidden = !!d; if (d && !$("drillForm").hidden) hideDrillForm();
   const info = $("drillInfo"); info.hidden = !d;
   if (d) info.innerHTML = `<p>${esc(d.desc || "Your saved setup.")}</p><button class="btn small" id="resetDrill">Reset balls</button>`;
 }
@@ -56,16 +56,23 @@ function loadDrill(d) {
   S.result = null; S.entry = null; S.outcome = null; S.tool = "result";
   saveWork(); renderLog();
 }
+/* Saving a drill opens a small form right here in the Session section (name, prefilled from the session name, and an
+   optional description shown under the drill picker), so the page doesn't jump and there's one clear Save. */
 function showDrillForm() {
-  const info = $("drillInfo"); info.hidden = false;
-  info.innerHTML = `<div class="drillform" style="flex:1"><input id="newDrillName" placeholder="Drill name" value="${esc(S.drill)}" aria-label="Drill name"><button class="btn primary small" id="confirmDrill">Save drill</button><button class="btn small" id="cancelDrill">Cancel</button></div>`;
-  $("newDrillName").focus();
+  const f = $("drillForm");
+  if (!f.hidden) { saveDrill(); return; }
+  f.hidden = false; $("saveDrill").hidden = true;
+  f.innerHTML = `<label class="field">Drill name<input id="newDrillName" placeholder="Drill name" value="${esc(S.drill)}" maxlength="60" autocomplete="off"></label>` +
+    `<label class="field">Description (optional)<textarea id="newDrillDesc" rows="2" maxlength="300" placeholder="What to aim for, e.g. stop the cue ball within a diamond of the pocket"></textarea></label>` +
+    `<div class="row"><button class="btn primary small" id="confirmDrill">Save drill</button><button class="btn small" id="cancelDrill">Cancel</button></div>`;
+  try { $("newDrillName").focus({ preventScroll: true }); } catch (e) { $("newDrillName").focus(); }
 }
+function hideDrillForm() { const f = $("drillForm"); f.hidden = true; f.innerHTML = ""; $("saveDrill").hidden = false; }
 async function saveDrill() {
-  const name = ($("newDrillName").value || "").trim();
-  if (!name) { toast("Give the drill a name"); return; }
-  const d = { id: "u-" + uid(), name, desc: "", cb: S.cb, ob: S.ob, target: S.target, tz: S.tz || "point", pocket: S.pocket, vspin: S.vspin, side: S.side, speed: S.speed, tip: S.tip, speedPct: S.speedPct };
-  await store.addDrill(clean(d)); S.drillId = d.id; S.drill = name; saveWork(); renderLog(); toast(`Saved drill "${name}"`);
+  const name = ($("newDrillName").value || "").trim(), desc = ($("newDrillDesc") ? $("newDrillDesc").value : "").trim().slice(0, 300);
+  if (!name) { toast("Give the drill a name"); $("newDrillName").focus(); return; }
+  const d = { id: "u-" + uid(), name, desc, cb: S.cb, ob: S.ob, target: S.target, tz: S.tz || "point", pocket: S.pocket, vspin: S.vspin, side: S.side, speed: S.speed, tip: S.tip, speedPct: S.speedPct };
+  await store.addDrill(clean(d)); hideDrillForm(); S.drillId = d.id; S.drill = name; saveWork(); renderLog(); toast(`Saved drill "${name}"`);
 }
 function currentSessionActive() { return S.sessionId && Date.now() - (S.lastShotTs || 0) <= SESSION_GAP_MS; }
 function renderSessionLine() {

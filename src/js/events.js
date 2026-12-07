@@ -75,7 +75,7 @@ document.addEventListener("click", async e => {
   switch (t.id) {
     case "saveDrill": return showDrillForm();
     case "confirmDrill": return saveDrill();
-    case "cancelDrill": return renderDrills();
+    case "cancelDrill": return hideDrillForm();
     case "resetDrill": { const d = findDrill(S.drillId); if (d) { loadDrill(d); toast("Balls reset"); } return; }
     case "removeItem": S[S.tool] = null; if (S.tool === "ob") { S.entry = null; S.outcome = null; } saveWork(); renderLog(); return;
     case "newSession": S.sessionId = ""; S.lastShotTs = 0; saveWork(); renderSessionLine(); toast("Your next shot starts a new session"); return;
