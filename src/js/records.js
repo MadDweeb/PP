@@ -45,7 +45,51 @@ function buildShot() {
     table: { W: settings.W, L: settings.L, wc: settings.wc, ws: settings.ws }
   };
 }
+/* ---------- editing a saved shot ----------
+   Edit (Shots tab) puts the shot back on the Log table with everything it was saved with. Change anything, then Save
+   (or a result button) writes it over the old one, keeping its time, session and number. Your setup from before
+   comes back afterwards, and Cancel leaves the shot as it was. */
+let editShot = null;
+function startEditShot(id) {
+  const s = shots.find(x => x.id === id); if (!s) return;
+  if (!editShot) editShot = { id, stash: JSON.stringify(S) }; else editShot.id = id;
+  setView("log"); setMode(isBrk(s) ? "break" : "shot");
+  S.drill = s.drill || ""; S.drillId = s.drillId && findDrill(s.drillId) ? s.drillId : "";
+  S.notes = s.notes || ""; S.result = s.result || null; S.outcome = s.outcome || null; S.tool = "result";
+  if (s.cb) S.cb = Object.assign({}, s.cb);
+  S.tip = s.tip ? Object.assign({}, s.tip) : tipFromLabels(s.vspin, s.side); S.vspin = vspinOf(S.tip); S.side = sideOf(S.tip);
+  S.speedPct = s.speedPct != null ? s.speedPct : pctFromSpeed(s.speed); S.speed = speedOf(S.speedPct);
+  if (isBrk(s)) {
+    S.scratch = !!s.scratch; S.cbSec = s.result ? null : s.cbSec || null; S.rail = s.rail; S.ballsMade = s.ballsMade;
+    S.pocket = s.pocket || S.pocket; S.rack = s.rack || S.rack; S.hit = s.hit || 0;
+  } else {
+    S.ob = s.ob ? Object.assign({}, s.ob) : null; S.target = s.target ? Object.assign({}, s.target) : null; S.tz = s.tz || "point";
+    S.entry = s.entry || null; if (s.pocket) S.pocket = s.pocket;
+  }
+  saveWork(); renderAll(); window.scrollTo(0, 0);
+}
+function endEditShot(saved) {
+  if (!editShot) return;
+  const id = editShot.id, back = JSON.parse(editShot.stash); editShot = null;
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, back); saveWork();
+  if (saved) { openShot = id; setView("shots"); const r = document.querySelector(`[data-row="${CSS.escape(id)}"]`); if (r) try { r.scrollIntoView({ block: "center" }); } catch (e) {} }
+  else renderAll();
+}
+async function saveEditedShot() {
+  const old = shots.find(x => x.id === editShot.id); if (!old) { endEditShot(false); return; }
+  if (isBrk(old) !== brkMode()) { toast(isBrk(old) ? "Switch back to Cut break to save this break" : "Switch back to Shot to save this shot"); return; }
+  const s = Object.assign(buildShot(), { id: old.id, ts: old.ts, local: old.local, session: old.session, shotNo: old.shotNo, example: !!old.example });
+  if (!(await store.update(s))) return;
+  buzz(); toast(`${isBrk(s) ? "Break" : "Shot"} ${s.shotNo} updated`); endEditShot(true);
+}
+function renderEditBar() {
+  const el = $("editBar"), s = editShot && shots.find(x => x.id === editShot.id);
+  el.hidden = !s || view !== "log";
+  if (s) el.innerHTML = `<span><b>Editing ${isBrk(s) ? "break" : "shot"} ${s.shotNo}</b> · ${esc(isBrk(s) ? "Cut break" : s.drill || "Unnamed drill")}, ${esc(s.local || "")}<small>Change anything, then save. Your setup comes back afterwards.</small></span><button class="btn small" id="cancelEditShot">Cancel</button>`;
+}
 async function saveShot() {
+  if (editShot) { if (!canSave()) { toast("Mark where the cue ball stopped first"); return; } return saveEditedShot(); }
   if (!canSave()) { toast(brkMode() ? "Mark where the cue ball stopped, or tap Scratch" : "Mark where the cue ball stopped first"); return; }
   const nowMs = Date.now();
   if (!currentSessionActive()) { S.sessionId = "ses-" + nowMs.toString(36); S.sessionStart = new Date(nowMs).toISOString(); }

@@ -118,6 +118,10 @@ const store = {
     if (this.mode === "cloud") { for (const s of list) await this.add(s); return true; }
     return this.saveLocal(this.fresh().concat(list));
   },
+  async update(shot) {
+    if (this.mode === "cloud") { try { await this.col.doc(shot.id).set(clean(shot)); return true; } catch (e) { toast("Could not save. Try again."); return false; } }
+    return this.saveLocal(this.fresh().map(s => s.id === shot.id ? shot : s));
+  },
   async remove(id) {
     if (this.mode === "cloud") { try { await this.col.doc(id).delete(); return true; } catch (e) { toast("Could not delete. Try again."); return false; } }
     return this.saveLocal(this.fresh().filter(s => s.id !== id));

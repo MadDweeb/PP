@@ -16,7 +16,7 @@ function shotRow(s) {
   const { l1, l2 } = shotLine(s), open = openShot === s.id, id = esc(s.id);
   return `<div class="shotrow"${open ? " data-open" : ""}><button class="shot" data-row="${id}" aria-expanded="${open}"><span class="n">${s.shotNo}</span>
     <span class="l1">${l1}${s.example ? ' <span class="pill">example</span>' : ""}</span><span class="l2">${l2}</span></button>
-    ${open ? `<div class="shotacts">${s.notes ? `<p class="note">${esc(s.notes)}</p>` : ""}<button class="btn" data-show="${id}">Show in Stats</button><button class="btn danger" data-del="${id}">${pendingDel === s.id ? "Tap again to delete" : "Delete"}</button></div>` : ""}</div>`;
+    ${open ? `<div class="shotacts">${s.notes ? `<p class="note">${esc(s.notes)}</p>` : ""}<button class="btn" data-editshot="${id}">Edit</button><button class="btn" data-show="${id}">Show in Stats</button><button class="btn danger" data-del="${id}">${pendingDel === s.id ? "Tap again to delete" : "Delete"}</button></div>` : ""}</div>`;
 }
 function renderShots() {
   const v = $("view-shots");
@@ -28,7 +28,7 @@ function renderShots() {
   const groups = new Map();
   for (const s of shots.slice().reverse()) { const k = sessionOf(s); (groups.get(k) || groups.set(k, []).get(k)).push(s); }
   const sess = sessions().filter(x => groups.has(x.id));
-  v.innerHTML = head + `<p class="note">${ns} shot${ns === 1 ? "" : "s"}${nb ? ` and ${nb} break${nb === 1 ? "" : "s"}` : ""}, newest first. Tap one to see it in Stats or delete it.</p>` +
+  v.innerHTML = head + `<p class="note">${ns} shot${ns === 1 ? "" : "s"}${nb ? ` and ${nb} break${nb === 1 ? "" : "s"}` : ""}, newest first. Tap one to edit it, see it in Stats or delete it.</p>` +
     sess.map(x => {
       const list = groups.get(x.id), names = [...new Set(list.map(s => isBrk(s) ? "Cut break" : s.drill || "Unnamed drill"))];
       return `<h2 class="sesshead"><b>${esc(sessionLabel(x.start))}</b><span>${list.length} · ${esc(names.slice(0, 2).join(", "))}${names.length > 2 ? ` +${names.length - 2}` : ""}</span></h2><div class="shotlist">${list.map(shotRow).join("")}</div>`;

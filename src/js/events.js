@@ -60,6 +60,7 @@ document.addEventListener("click", async e => {
   if (t.dataset.qs) return quickSave(t.dataset.qs);
   if (t.dataset.row) { openShot = openShot === t.dataset.row ? null : t.dataset.row; pendingDel = null; renderShots(); const b = document.querySelector(`[data-row="${CSS.escape(t.dataset.row)}"]`); if (b) b.focus(); return; }
   if (t.dataset.show) return showShotInStats(t.dataset.show);
+  if (t.dataset.editshot) return startEditShot(t.dataset.editshot);
   if (t.dataset.del) {
     const id = t.dataset.del;
     if (pendingDel === id) { pendingDel = null; openShot = null; const ok = await store.remove(id); renderShots(); if (ok) toast("Shot deleted"); }
@@ -78,6 +79,7 @@ document.addEventListener("click", async e => {
     case "confirmDrill": return saveDrill();
     case "cancelDrill": return hideDrillForm();
     case "editDrill": return showEditDrill();
+    case "cancelEditShot": endEditShot(false); toast("Edit cancelled. Nothing changed."); return;
     case "confirmEditDrill": return saveEditDrill();
     case "cancelEditDrill": return cancelEditDrill();
     case "resetDrill": { const d = findDrill(S.drillId); if (d) { loadDrill(d); toast("Balls reset"); } return; }
