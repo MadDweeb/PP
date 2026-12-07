@@ -202,6 +202,8 @@ function renderLog() {
   $("drill").value = S.drill || "";
   $("notes").value = S.notes || "";
   $("shotNo").innerHTML = `${bm ? "Break" : "Shot"} <b>${drillShots(S.drill).length + 1}</b>`;
+  { const es = editShot && shots.find(x => x.id === editShot.id); if (es) $("shotNo").innerHTML = `Editing <b>${es.shotNo}</b>`; }
+  renderEditBar();
   renderTable(); renderTools();
   if (bm) renderBreakPanel();
   if (sm) renderSimPanel();
@@ -220,8 +222,8 @@ function renderLog() {
 function renderSaveBar() {
   const bm = brkMode(), ok = canSave(), n = drillShots(S.drill).length;
   const b = $("save"); b.disabled = !ok;
-  b.textContent = !ok ? (bm ? "Mark the cue ball to save" : "Mark where the cue ball stopped") : bm ? "Save, no 1-ball result" : S.ob ? "Save, no pocket result" : "Save shot";
-  const u = $("undo"); u.disabled = !n; u.textContent = n ? `Undo ${bm ? "break" : "shot"} ${n}` : "Undo last";
+  b.textContent = !ok ? (bm ? "Mark the cue ball to save" : "Mark where the cue ball stopped") : editShot ? (S.ob && !bm ? "Save changes, no pocket result" : "Save changes") : bm ? "Save, no 1-ball result" : S.ob ? "Save, no pocket result" : "Save shot";
+  const u = $("undo"); u.disabled = !n || !!editShot; u.textContent = n ? `Undo ${bm ? "break" : "shot"} ${n}` : "Undo last";
 }
 /* ---------- quick log ---------- */
 let quickBusy = false;
@@ -243,8 +245,8 @@ function renderQuick() {
   }
   if (!S.result) { q.innerHTML = `<div class="qmsg">Tap where the cue ball stopped, then tap a result here to save</div>`; return; }
   q.innerHTML = S.ob
-    ? OUTCOME.map(([k, lbl, cls]) => `<button class="qs ${cls}" data-qs="${k}" ${quickBusy ? "disabled" : ""}>${lbl}<small>save shot</small></button>`).join("")
-    : `<button class="qs plain" data-qs="none" ${quickBusy ? "disabled" : ""}>Save shot<small>position only</small></button>`;
+    ? OUTCOME.map(([k, lbl, cls]) => `<button class="qs ${cls}" data-qs="${k}" ${quickBusy ? "disabled" : ""}>${lbl}<small>${editShot ? "save changes" : "save shot"}</small></button>`).join("")
+    : `<button class="qs plain" data-qs="none" ${quickBusy ? "disabled" : ""}>${editShot ? "Save changes" : "Save shot"}<small>position only</small></button>`;
 }
 const canSave = () => brkMode() ? !!(S.result || S.scratch || S.cbSec) : !!S.result;
 async function quickSave(k) {
