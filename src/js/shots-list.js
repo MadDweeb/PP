@@ -9,7 +9,7 @@ function shotLine(s) {
   };
   return {
     l1: esc(s.drill || "Unnamed drill"),
-    l2: `${esc((s.local || "").slice(11))} · ${label(VLAB, s.vspin)}, ${label(SIDE, s.side).toLowerCase()}, ${speedText(s)}${s.pocket ? " · " + (POCKET_NAMES[s.pocket] || "") : ""} ${oc ? `<span class="pill ${oc[2]}">${oc[1]}</span>` : ""}${s.cbErr != null ? ` · <span class="num">${fls(s.cbErr, 1)}</span> from target` : ""}`
+    l2: `${esc((s.local || "").slice(11))} · ${label(VLAB, s.vspin)}, ${label(SIDE, s.side).toLowerCase()}, ${speedText(s)}${s.pocket ? " · " + (POCKET_NAMES[s.pocket] || "") : ""} ${oc ? `<span class="pill ${oc[2]}">${oc[1]}</span>` : ""}${s.miscue ? '<span class="pill bad">miscue</span>' : ""}${s.cbErr != null ? ` · <span class="num">${fls(s.cbErr, 1)}</span> from target` : ""}`
   };
 }
 function shotRow(s) {

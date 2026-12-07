@@ -22,25 +22,26 @@ function buildShot() {
   if (brkMode()) return buildBreak();
   const P = pockets(); const pk = P[S.pocket];
   const off = pocketOffset(S.entry, pk, S.ob);
-  const errV = S.target && S.result ? sub(S.result, S.target) : null;
+  const errV = S.target && S.result && !S.miscue ? sub(S.result, S.target) : null;
   const now = new Date();
   return {
     id: uid(), ts: now.toISOString(),
     local: now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"),
     drill: S.drill || "", drillId: S.drillId || "", shotNo: drillShots(S.drill).length + 1,
     session: S.sessionId, tz: S.target ? (S.tz || "point") : null,
-    inZone: (() => { const z = zoneShape(S.target, S.tz); return z ? (inZone(S.result, z) ? 1 : 0) : null; })(),
+    miscue: S.miscue ? 1 : 0,
+    inZone: (() => { const z = zoneShape(S.target, S.tz); return z && S.result && !S.miscue ? (inZone(S.result, z) ? 1 : 0) : null; })(),
     vspin: S.vspin, side: S.side, speed: S.speed, speedPct: S.speedPct, tip: { x: S.tip.x, y: S.tip.y },
     cb: S.cb ? { x: r2(S.cb.x), y: r2(S.cb.y) } : null,
     ob: S.ob ? { x: r2(S.ob.x), y: r2(S.ob.y) } : null,
     target: S.target ? { x: r2(S.target.x), y: r2(S.target.y) } : null,
-    result: { x: r2(S.result.x), y: r2(S.result.y) },
+    result: S.result ? { x: r2(S.result.x), y: r2(S.result.y) } : null,
     entry: S.entry && S.ob ? { x: r2(S.entry.x), y: r2(S.entry.y) } : null,
     outcome: S.ob ? (S.outcome || null) : null,
     cut: S.cb && S.ob ? r2(cutAngle(S.cb, S.ob, pk)) : null,
     obDist: S.ob ? r2(len(sub(pk.c, S.ob))) : null,
     cbErr: errV ? r2(len(errV)) : null, cbDx: errV ? r2(errV.x) : null, cbDy: errV ? r2(errV.y) : null,
-    pocket: S.ob ? S.pocket : "", pocketOff: off == null || !S.ob ? null : r2(off), aimErr: off == null ? null : r2(aimErrorDeg(off, pk, S.ob)),
+    pocket: S.ob ? S.pocket : "", pocketOff: off == null || !S.ob || S.miscue ? null : r2(off), aimErr: off == null || S.miscue ? null : r2(aimErrorDeg(off, pk, S.ob)),
     notes: S.notes || "", example: false,
     table: { W: settings.W, L: settings.L, wc: settings.wc, ws: settings.ws }
   };
@@ -89,8 +90,8 @@ function renderEditBar() {
   if (s) el.innerHTML = `<span><b>Editing ${isBrk(s) ? "break" : "shot"} ${s.shotNo}</b> · ${esc(isBrk(s) ? "Cut break" : s.drill || "Unnamed drill")}, ${esc(s.local || "")}<small>Change anything, then save. Your setup comes back afterwards.</small></span><button class="btn small" id="cancelEditShot">Cancel</button>`;
 }
 async function saveShot() {
-  if (editShot) { if (!canSave()) { toast("Mark where the cue ball stopped first"); return; } return saveEditedShot(); }
-  if (!canSave()) { toast(brkMode() ? "Mark where the cue ball stopped, or tap Scratch" : "Mark where the cue ball stopped first"); return; }
+  if (editShot) { if (!canSave() && !S.miscue) { toast("Mark where the cue ball stopped first"); return; } return saveEditedShot(); }
+  if (!canSave() && !S.miscue) { toast(brkMode() ? "Mark where the cue ball stopped, or tap Scratch" : "Mark where the cue ball stopped first"); return; }
   const nowMs = Date.now();
   if (!currentSessionActive()) { S.sessionId = "ses-" + nowMs.toString(36); S.sessionStart = new Date(nowMs).toISOString(); }
   S.lastShotTs = nowMs;
@@ -101,6 +102,7 @@ async function saveShot() {
   saveWork(); renderAll(); buzz();
   if (!land) { try { $("tablewrap").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch (e) {} }
   if (isBrk(s)) { toast(`Break ${s.shotNo} saved` + (s.cbSec ? `, cue ball ${label(CB_SECS, s.cbSec).toLowerCase()}` : "") + (s.outcome ? `, 1-ball ${label(OUTCOME, s.outcome).toLowerCase()}` : "") + (s.rail != null && s.outcome !== "made" ? ` ${railTxt(s.rail)}` : "")); return; }
+  if (s.miscue) { toast(`Shot ${s.shotNo} saved as a miscue`); return; }
   toast(`Shot ${s.shotNo} saved` + (s.inZone === 1 ? ", in the zone" : s.inZone === 0 ? ", outside the zone" : s.cbErr != null ? `, ${fls(s.cbErr, 1)} from target` : ""));
 }
 async function undoLast() {
