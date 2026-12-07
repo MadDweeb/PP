@@ -12,7 +12,7 @@ const CSV_COLS = [
   ["cb_end_zone_8x4", s => zone(s.result, 4, 8)], ["cb_end_zone_16x8", s => zone(s.result, 8, 16)], ["cb_target_zone_8x4", s => zone(s.target, 4, 8)],
   ["target_zone", s => s.target ? (s.tz || "point") : ""], ["cb_in_zone", s => s.inZone],
   ["cb_error_in", s => s.cbErr], ["cb_error_dx_in", s => s.cbDx], ["cb_error_dy_in", s => s.cbDy],
-  ["pocket_result", s => s.outcome], ["pocket_entry_x_in", s => s.entry && s.entry.x], ["pocket_entry_y_in", s => s.entry && s.entry.y],
+  ["pocket_result", s => s.outcome], ["miscue", s => isBrk(s) ? null : (s.miscue ? 1 : 0)], ["pocket_entry_x_in", s => s.entry && s.entry.x], ["pocket_entry_y_in", s => s.entry && s.entry.y],
   ["pocket_offset_in", s => s.pocketOff], ["aim_error_deg", s => s.aimErr],
   ["break_rack", s => isBrk(s) ? s.rack || "" : ""], ["ob1_rail_offset_in", s => isBrk(s) ? s.rail : null], ["cb_scratch", s => isBrk(s) ? (s.scratch ? 1 : 0) : null], ["cb_section", s => isBrk(s) ? secOf(s) || "" : ""], ["ob1_hit_offset_balls", s => isBrk(s) ? (s.hit || 0) : null], ["ob1_pred_rail_offset_in", s => isBrk(s) ? s.predRail : null], ["balls_made", s => isBrk(s) ? s.ballsMade : null],
   ["table_w_in", s => s.table && s.table.W], ["table_l_in", s => s.table && s.table.L], ["notes", s => s.notes], ["is_example", s => s.example ? 1 : 0]

@@ -144,6 +144,8 @@ body.land #strip { max-width: 620px; margin: 0 auto; }
 .quickbar .qs { flex: 1; min-height: 52px; padding: 12px 6px; border-radius: 10px; font-weight: 700; font-size: 0.9375rem; color: #fff; border: 0; line-height: 1.15; }
 .quickbar .qs small { display: block; font-weight: 500; font-size: 0.8125rem; }
 .quickbar .qs.good { background: var(--good); color: var(--on-good); } .quickbar .qs.warn { background: var(--warn); color: var(--on-warn); } .quickbar .qs.bad { background: var(--bad); color: var(--on-bad); }
+.quickbar .qs.miscue { flex: 0 0 auto; padding: 12px 10px; background: var(--panel); color: var(--bad); border: 2px solid var(--bad); }
+.quickbar .qmsg + .qs.miscue { align-self: stretch; }
 .quickbar .qs.plain { background: var(--accent); color: var(--accent-ink); }
 .quickbar .qs:disabled { opacity: .5; }
 textarea, .field input, .field select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; }

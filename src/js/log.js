@@ -243,17 +243,21 @@ function renderQuick() {
     q.innerHTML = OUTCOME.map(([k, lbl, cls]) => `<button class="qs ${cls}" data-qs="${k}" ${quickBusy ? "disabled" : ""}>1-ball ${lbl.toLowerCase()}<small>save break</small></button>`).join("");
     return;
   }
-  if (!S.result) { q.innerHTML = `<div class="qmsg">Tap where the cue ball stopped, then tap a result here to save</div>`; return; }
-  q.innerHTML = S.ob
+  const mis = `<button class="qs miscue" data-qs="miscue" ${quickBusy ? "disabled" : ""}>Miscue<small>${editShot ? "save changes" : "save shot"}</small></button>`;
+  if (!S.result) { q.innerHTML = `<div class="qmsg">Tap where the cue ball stopped, then tap a result here to save</div>` + mis; return; }
+  q.innerHTML = (S.ob
     ? OUTCOME.map(([k, lbl, cls]) => `<button class="qs ${cls}" data-qs="${k}" ${quickBusy ? "disabled" : ""}>${lbl}<small>${editShot ? "save changes" : "save shot"}</small></button>`).join("")
-    : `<button class="qs plain" data-qs="none" ${quickBusy ? "disabled" : ""}>${editShot ? "Save changes" : "Save shot"}<small>position only</small></button>`;
+    : `<button class="qs plain" data-qs="none" ${quickBusy ? "disabled" : ""}>${editShot ? "Save changes" : "Save shot"}<small>position only</small></button>`) + mis;
 }
 const canSave = () => brkMode() ? !!(S.result || S.scratch || S.cbSec) : !!S.result;
+/* Miscue: saves the shot flagged as a miscue, with or without where the cue ball stopped. It counts for the miscue
+   rate in Stats but not for pot rate or accuracy, since the stroke never really happened. */
 async function quickSave(k) {
-  if (quickBusy || !canSave()) return;
+  const mis = k === "miscue";
+  if (quickBusy || (!canSave() && !mis)) return;
   quickBusy = true; renderQuick();
-  try { if (k !== "none") S.outcome = k; await saveShot(); }
-  finally { quickBusy = false; renderQuick(); }
+  try { if (mis) { S.miscue = true; S.outcome = null; } else if (k !== "none") S.outcome = k; await saveShot(); }
+  finally { S.miscue = false; quickBusy = false; renderQuick(); }
 }
 
 /* ---------- spin: cue ball picker ---------- */

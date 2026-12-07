@@ -3,13 +3,24 @@
 const F = { drill: "__all", vspin: "all", session: "__all" };
 function mean(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
 function sd(a) { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); }
-function summarize(list) {
+/* Miscues by how far from the middle of the cue ball the tip was set: shows where your own miscue limit is */
+const MISCUE_BANDS = [[0, .2, "Under 0.2 R"], [.2, .4, "0.2–0.4 R"], [.4, .5, "0.4–0.5 R"], [.5, 9, "Over 0.5 R"]];
+function miscuePanel(list) {
+  const rows = MISCUE_BANDS.map(([a, b, l]) => { const g = list.filter(s => { const r = s.tip ? Math.hypot(s.tip.x, s.tip.y) : 0; return r >= a && r < b; }); const m = g.filter(s => s.miscue).length; return [l, g.length, m]; }).filter(r => r[1]);
+  const bySpin = VLAB.map(([k, l]) => { const g = list.filter(s => s.vspin === k); return [l, g.length, g.filter(s => s.miscue).length]; }).filter(r => r[2]);
+  const row = ([l, n, m]) => `<tr><td>${esc(l)}</td><td class="num">${n}</td><td class="num">${m}</td><td class="num">${Math.round(m / n * 100)}%</td></tr>`;
+  return `<div class="panel"><h2>Miscues</h2><div class="sub">How often the tip slipped, by how far from the centre of the cue ball you aimed (R = ball radius; the red ring on the cue ball is 0.5 R) and by spin.</div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Miscues by tip offset"><table class="t"><thead><tr><th>Tip offset</th><th>Shots</th><th>Miscued</th><th>Rate</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>
+    ${bySpin.length ? `<div class="scroll" tabindex="0" role="region" aria-label="Miscues by spin"><table class="t"><thead><tr><th>Spin</th><th>Shots</th><th>Miscued</th><th>Rate</th></tr></thead><tbody>${bySpin.map(row).join("")}</tbody></table></div>` : ""}</div>`;
+}
+function summarize(all) {
+  const list = all.filter(s => !s.miscue), mis = all.length - list.length;
   const withOut = list.filter(s => s.outcome); const made = withOut.filter(s => s.outcome === "made").length;
   const errs = list.map(s => s.cbErr).filter(v => v != null);
   const offs = list.map(s => s.pocketOff).filter(v => v != null);
   const zs = list.filter(s => s.inZone === 0 || s.inZone === 1);
   const lr = list.map(missLR).filter(Boolean);
-  return { long: mean(lr.map(v => v.long)), side: mean(lr.map(v => v.side)), lrN: lr.length, zone: zs.length ? zs.filter(s => s.inZone === 1).length / zs.length : null, zoneN: zs.length, n: list.length, pot: withOut.length ? made / withOut.length : null, potN: withOut.length, err: mean(errs), errN: errs.length, bias: mean(offs), spread: sd(offs), offN: offs.length };
+  return { long: mean(lr.map(v => v.long)), side: mean(lr.map(v => v.side)), lrN: lr.length, zone: zs.length ? zs.filter(s => s.inZone === 1).length / zs.length : null, zoneN: zs.length, n: all.length, mis: all.length ? mis / all.length : null, misN: mis, pot: withOut.length ? made / withOut.length : null, potN: withOut.length, err: mean(errs), errN: errs.length, bias: mean(offs), spread: sd(offs), offN: offs.length };
 }
 /* Cue ball miss in the shot's own frame: long (+) / short (-) along the line the cue ball
    travelled toward its target, right (+) / left (-) across it. The cue ball leaves from the
@@ -65,7 +76,9 @@ function renderStats() {
     <div class="tile"><span class="v">${pct(t.zone).replace("%", "")}${t.zone == null ? "" : "<small>%</small>"}</span><span class="k">cue ball in target zone (${t.zoneN})</span></div>
     <div class="tile"><span class="v">${fl(t.err, 1)}<small> ${uName()}</small></span><span class="k">avg cue ball miss from target (${t.errN})</span></div>
     <div class="tile"><span class="v">${t.bias == null ? "–" : (t.bias >= 0 ? "+" : "") + fl(t.bias, 2)}<small> ${uName()}</small></span><span class="k">pocket bias, spread ±${fls(t.spread, 2)}</span></div>
+    <div class="tile"><span class="v">${t.mis == null ? "–" : Math.round(t.mis * 100)}<small>%</small></span><span class="k">miscued (${t.misN} of ${t.n})</span></div>
   </div>
+  ${t.misN ? miscuePanel(list) : ""}
   <div class="panel">
     <h2>Progress over sessions</h2>
     <div class="sub">Oldest session on the left. Tap a dot for its numbers.</div>
