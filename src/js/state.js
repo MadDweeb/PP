@@ -122,6 +122,11 @@ const store = {
     if (this.mode === "cloud") { try { await this.col.doc(shot.id).set(clean(shot)); return true; } catch (e) { toast("Could not save. Try again."); return false; } }
     return this.saveLocal(this.fresh().map(s => s.id === shot.id ? shot : s));
   },
+  /* several records at once (session edits): one write on this device */
+  async updateMany(list) {
+    if (this.mode === "cloud") { let ok = true; for (const s of list) ok = (await this.update(s)) && ok; return ok; }
+    const by = new Map(list.map(s => [s.id, s])); return this.saveLocal(this.fresh().map(s => by.get(s.id) || s));
+  },
   async remove(id) {
     if (this.mode === "cloud") { try { await this.col.doc(id).delete(); return true; } catch (e) { toast("Could not delete. Try again."); return false; } }
     return this.saveLocal(this.fresh().filter(s => s.id !== id));

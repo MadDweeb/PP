@@ -61,6 +61,11 @@ document.addEventListener("click", async e => {
   if (t.dataset.row) { openShot = openShot === t.dataset.row ? null : t.dataset.row; pendingDel = null; renderShots(); const b = document.querySelector(`[data-row="${CSS.escape(t.dataset.row)}"]`); if (b) b.focus(); return; }
   if (t.dataset.show) return showShotInStats(t.dataset.show);
   if (t.dataset.editshot) return startEditShot(t.dataset.editshot);
+  if (t.dataset.editsess) return openSessEdit(t.dataset.editsess);
+  if (t.dataset.savesess) return saveSess(t.dataset.savesess);
+  if (t.dataset.joinsess) return joinSess(t.dataset.joinsess);
+  if (t.dataset.delsess) return delSess(t.dataset.delsess);
+  if (t.id === "cancelSess") return closeSessEdit();
   if (t.dataset.del) {
     const id = t.dataset.del;
     if (pendingDel === id) { pendingDel = null; openShot = null; const ok = await store.remove(id); renderShots(); if (ok) toast("Shot deleted"); }
