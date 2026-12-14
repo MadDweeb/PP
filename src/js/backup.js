@@ -38,7 +38,7 @@ function parseBackup(text) {
 }
 /* A backup can come from someone else (a pasted file), so its values are checked before they reach the page:
    text stays text only where the app escapes it or only looks it up; numbers and points are made numbers. */
-const TEXT_KEYS = new Set(["id", "ts", "local", "drill", "drillId", "session", "notes", "kind", "vspin", "side", "pocket", "outcome", "tz", "rack", "cbSec", "name", "desc"]);
+const TEXT_KEYS = new Set(["id", "ts", "local", "drill", "drillId", "session", "notes", "kind", "vspin", "side", "pocket", "outcome", "tz", "rack", "cbSec", "name", "desc", "sessNote"]);
 const numOrNull = v => v == null || v === "" ? null : Number.isFinite(+v) ? +v : null;
 function cleanRecord(o) {
   const out = {};

@@ -1,7 +1,7 @@
 // CSV export columns and formatting.
 /* ---------- CSV ---------- */
 const CSV_COLS = [
-  ["shot_id", s => s.id], ["record_type", s => isBrk(s) ? "break" : "shot"], ["timestamp_utc", s => s.ts], ["local_time", s => s.local], ["session_id", s => sessionOf(s)], ["drill", s => s.drill], ["drill_id", s => s.drillId || ""], ["shot_no", s => s.shotNo],
+  ["shot_id", s => s.id], ["record_type", s => isBrk(s) ? "break" : "shot"], ["timestamp_utc", s => s.ts], ["local_time", s => s.local], ["session_id", s => sessionOf(s)], ["session_note", s => s.sessNote || ""], ["drill", s => s.drill], ["drill_id", s => s.drillId || ""], ["shot_no", s => s.shotNo],
   ["vertical_spin", s => s.vspin], ["side_spin", s => s.side], ["tip_x_radii", s => s.tip && s.tip.x], ["tip_y_radii", s => s.tip && s.tip.y],
   ["tip_offset_in", s => s.tip ? r2(Math.hypot(s.tip.x, s.tip.y) * R_BALL) : null], ["speed_pct", s => s.speedPct], ["speed_1to4", s => s.speed], ["target_pocket", s => s.pocket],
   ["cb_start_x_in", s => s.cb && s.cb.x], ["cb_start_y_in", s => s.cb && s.cb.y],
