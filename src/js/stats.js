@@ -47,7 +47,16 @@ const pct = v => v == null ? "–" : Math.round(v * 100) + "%";
 let statsMode = "shot";
 /* Detailed panels on the Stats tab start folded; this remembers which ones you opened while the app is open. */
 const foldOpen = {};
+/* Re-rendering Stats rebuilds the whole tab, so keep the page and the shot list where they were:
+   picking a shot must not move the screen. */
+let pickerTop = 0;
 function renderStats() {
+  const pk = $("picker"); pickerTop = pk ? pk.scrollTop : 0;
+  const y0 = window.scrollY;
+  renderStatsView();
+  if (window.scrollY !== y0) window.scrollTo(0, y0);
+}
+function renderStatsView() {
   const v = $("view-stats");
   const hasBrk = shots.some(isBrk), hasShot = shots.some(s => !isBrk(s));
   if (statsMode === "break" && !hasBrk && hasShot) statsMode = "shot";
@@ -201,6 +210,13 @@ function scatterLine(s) {
     (s.outcome ? ` · ${label(OUTCOME, s.outcome).toLowerCase()}` : "") +
     (s.pocketOff != null ? ` (${sgn(s.pocketOff, 2)})` : "") + (s.notes ? ` · "${s.notes}"` : "");
 }
+/* Scroll only the shot list (never the page) so the picked shot is in view. */
+function keepPicked() {
+  const pk = $("picker"); if (!pk) return; pk.scrollTop = pickerTop;
+  const btn = pk.querySelector('[aria-pressed="true"]'); if (!btn) return;
+  const a = pk.getBoundingClientRect(), b = btn.getBoundingClientRect();
+  if (b.top < a.top) pk.scrollTop += b.top - a.top - 4; else if (b.bottom > a.bottom) pk.scrollTop += b.bottom - a.bottom + 4;
+}
 function drawScatter(list) {
   const svg = $("scatter"); svg.style.aspectRatio = aspect(); let g = `<g>${staticTable()}</g>`;
   const all = list.filter(s => s.result);
@@ -222,7 +238,7 @@ function drawScatter(list) {
     if (one.entry) { const e = toSvg(one.entry); g += `<circle cx="${e.x}" cy="${e.y}" r=".55" fill="#f2b705" stroke="#1b1b1b" stroke-width="1" vector-effect="non-scaling-stroke"/>`; }
     svg.innerHTML = `<g transform="${rotAttr()}">${g}</g>`;
     svg.onclick = () => {};
-    const btn = $("picker").querySelector('[aria-pressed="true"]'); if (btn) btn.scrollIntoView({ block: "nearest" });
+    keepPicked();
     return;
   }
   const pts = all;
@@ -234,6 +250,7 @@ function drawScatter(list) {
   svg.onclick = e => {
     const h = e.target.closest(".hit"); if (!h) return; selShot = pts[+h.dataset.i].id; renderStats();
   };
+  keepPicked();
 }
 function drawStrip(list) {
   const svg = $("strip"); const pts = list.filter(s => s.pocketOff != null);
